@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+data/raw/
+data/processed/
+outputs/
+.mlflow/
+mlruns/
+mlflow.db
+mlflow.db-*
+.DS_Store

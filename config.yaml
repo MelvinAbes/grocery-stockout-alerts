@@ -1,0 +1,29 @@
+dataset:
+  revision: 01a4be637d72261d180f14a96c3c1aec8c0c1e1e
+  train_sha256: 6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d
+  eval_sha256: 1b118840664280c6b88bffc84c80ee1f54c05d911e354b7599e5da10995e960e
+  train_start: '2024-03-28'
+  train_end: '2024-06-25'
+  train_rows: 4500000
+  holdout_start: '2024-06-26'
+  holdout_end: '2024-07-02'
+paths:
+  raw: data/raw
+  output: outputs
+experiment:
+  operating_start_hour: 6
+  score_hour: 12
+  horizon_end_hour: 18
+  actionable_lead_hours: 1
+  top_k: 5
+  random_seed: 42
+  fold_starts: ['2024-05-29', '2024-06-05', '2024-06-12', '2024-06-19']
+  fold_days: 7
+  minimum_scope_stores: 10
+  minimum_scope_qualified_store_days: 100
+  minimum_scope_events: 100
+  minimum_scope_actionable_events: 50
+  minimum_scope_eligible_per_store_day: 10
+  smoothing_days: 5
+  practical_gain_per_100_alerts: 2
+  mlflow_experiment: M516 Week 5 Grocery Stockout Alerts
