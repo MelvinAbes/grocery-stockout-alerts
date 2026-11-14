@@ -1,0 +1,16 @@
+day,city_id,store_id,product_id,model,rank,risk_score,first_recorded_oos_hour,event,actionable
+2024-06-25,0,0,19,historical_rule,1,0.3594396997466898,,0,False
+2024-06-25,0,0,41,historical_rule,2,0.31054916052814724,17,1,True
+2024-06-25,0,0,21,historical_rule,3,0.30475435640491283,,0,False
+2024-06-25,0,0,18,historical_rule,4,0.29080823900526376,,0,False
+2024-06-25,0,0,136,historical_rule,5,0.2857072091296058,12,1,False
+2024-06-25,0,0,41,historical_logistic,1,0.44678609143220765,17,1,True
+2024-06-25,0,0,190,historical_logistic,2,0.32494065421788176,,0,False
+2024-06-25,0,0,21,historical_logistic,3,0.31485922192738813,,0,False
+2024-06-25,0,0,810,historical_logistic,4,0.3141369265646583,,0,False
+2024-06-25,0,0,19,historical_logistic,5,0.30361601921777703,,0,False
+2024-06-25,0,0,190,morning_logistic,1,0.6360824469602945,,0,False
+2024-06-25,0,0,215,morning_logistic,2,0.5016431080952798,,0,False
+2024-06-25,0,0,136,morning_logistic,3,0.4534029377381325,12,1,False
+2024-06-25,0,0,578,morning_logistic,4,0.4134136939723485,,0,False
+2024-06-25,0,0,41,morning_logistic,5,0.40131664626774666,17,1,True

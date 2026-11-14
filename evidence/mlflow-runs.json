@@ -1,0 +1,119 @@
+[
+  {
+    "run_id": "52b3a01cf8234db9bce2fbe9a393eb1d",
+    "name": "historical_rule",
+    "status": "FINISHED",
+    "metrics": {
+      "alerts": 40460.0,
+      "hits": 10637.0,
+      "actionable_hits": 8517.0,
+      "stockouts": 33376.0,
+      "actionable_stockouts": 27128.0,
+      "precision_at_k": 0.26290163124073157,
+      "recall_at_k": 0.31870206136145734,
+      "actionable_recall_at_k": 0.31395606015924504,
+      "actionable_hits_per_100_alerts": 21.050420168067227
+    },
+    "parameters": {
+      "model": "historical_rule",
+      "city_id": "0",
+      "first_category_id": "4",
+      "score_hour": "12",
+      "top_k": "5",
+      "seed": "42",
+      "folds": "4"
+    },
+    "tags": {
+      "data_sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+      "git_revision": "60ea8a9db1cc733e0e58b469081602a9f392b8e2",
+      "data_revision": "01a4be637d72261d180f14a96c3c1aec8c0c1e1e",
+      "phase": "week5-validation"
+    },
+    "artifact_filenames": [
+      "data_audit.json",
+      "sample_alerts.csv",
+      "scope_audit.csv",
+      "validation_folds.csv",
+      "validation_folds.json",
+      "validation_summary.csv"
+    ]
+  },
+  {
+    "run_id": "cb3251414d694406973aa8b8274480e6",
+    "name": "historical_logistic",
+    "status": "FINISHED",
+    "metrics": {
+      "alerts": 40460.0,
+      "hits": 10769.0,
+      "actionable_hits": 8471.0,
+      "stockouts": 33376.0,
+      "actionable_stockouts": 27128.0,
+      "precision_at_k": 0.2661641127039051,
+      "recall_at_k": 0.32265699904122724,
+      "actionable_recall_at_k": 0.31226039516366855,
+      "actionable_hits_per_100_alerts": 20.936727632229363
+    },
+    "parameters": {
+      "model": "historical_logistic",
+      "city_id": "0",
+      "first_category_id": "4",
+      "score_hour": "12",
+      "top_k": "5",
+      "seed": "42",
+      "folds": "4"
+    },
+    "tags": {
+      "data_sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+      "git_revision": "60ea8a9db1cc733e0e58b469081602a9f392b8e2",
+      "data_revision": "01a4be637d72261d180f14a96c3c1aec8c0c1e1e",
+      "phase": "week5-validation"
+    },
+    "artifact_filenames": [
+      "data_audit.json",
+      "sample_alerts.csv",
+      "scope_audit.csv",
+      "validation_folds.csv",
+      "validation_folds.json",
+      "validation_summary.csv"
+    ]
+  },
+  {
+    "run_id": "fb4248f8df514cd68cffb9df25638a40",
+    "name": "morning_logistic",
+    "status": "FINISHED",
+    "metrics": {
+      "alerts": 40460.0,
+      "hits": 15166.0,
+      "actionable_hits": 11516.0,
+      "stockouts": 33376.0,
+      "actionable_stockouts": 27128.0,
+      "precision_at_k": 0.37483934750370734,
+      "recall_at_k": 0.4543983700862895,
+      "actionable_recall_at_k": 0.42450604541433207,
+      "actionable_hits_per_100_alerts": 28.462679189322788
+    },
+    "parameters": {
+      "model": "morning_logistic",
+      "city_id": "0",
+      "first_category_id": "4",
+      "score_hour": "12",
+      "top_k": "5",
+      "seed": "42",
+      "folds": "4"
+    },
+    "tags": {
+      "data_sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+      "git_revision": "60ea8a9db1cc733e0e58b469081602a9f392b8e2",
+      "data_revision": "01a4be637d72261d180f14a96c3c1aec8c0c1e1e",
+      "phase": "week5-validation"
+    },
+    "artifact_filenames": [
+      "data_audit.json",
+      "sample_alerts.csv",
+      "scope_audit.csv",
+      "validation_folds.csv",
+      "validation_folds.json",
+      "validation_summary.csv"
+    ]
+  }
+]
