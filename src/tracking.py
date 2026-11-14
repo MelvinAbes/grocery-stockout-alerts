@@ -1,5 +1,6 @@
 """Keep a local, queryable MLflow record of the Week 5 model runs."""
 
+import json
 from pathlib import Path
 import subprocess
 
@@ -40,8 +41,9 @@ def log_results(settings: Settings, folds, totals, files: dict[str, Path], scope
             })
             mlflow.log_metrics({key: float(value) for key, value in total.items()
                                 if key != "model" and pd.notna(value)})
-            fold_rows = folds[folds["model"].eq(name)].to_dict("records")
-            mlflow.log_dict(fold_rows, "validation_folds.json")
+            model_folds = folds[folds["model"].eq(name)]
+            fold_rows = json.loads(model_folds.to_json(orient="records", double_precision=15))
+            mlflow.log_dict({"folds": fold_rows}, "validation_folds.json")
             for artifact in files.values():
                 mlflow.log_artifact(str(artifact))
             run_ids[name] = run.info.run_id
