@@ -9,10 +9,12 @@ from time import perf_counter
 import duckdb
 import pandas as pd
 
+from src.evaluation import save_checks
 from src.features import audit_source, build_features, create_daily, load_training, scope_audit, select_scope
 from src.ingest import fetch_parquet, require_checksum
 from src.models import evaluate, sample_queue, scores
 from src.settings import read_settings
+from src.tracking import log_results
 
 
 def validate_period(audit: dict, start, end, label: str) -> None:
@@ -22,7 +24,7 @@ def validate_period(audit: dict, start, end, label: str) -> None:
         raise ValueError(f"{label} has dates {observed}; expected {expected}.")
 
 
-def run(config_path: Path, train_path: Path | None, eval_path: Path | None) -> None:
+def run(config_path: Path, train_path: Path | None, eval_path: Path | None, skip_tracking=False) -> None:
     settings = read_settings(config_path)
     data, cfg = settings.dataset, settings.experiment
     if train_path is None:
@@ -57,7 +59,8 @@ def run(config_path: Path, train_path: Path | None, eval_path: Path | None) -> N
         raise ValueError("The selected pilot must have training data and candidates on every test date.")
 
     results, queues = [], []
-    for name, prediction in scores(train, test, cfg).items():
+    predictions = scores(train, test, cfg)
+    for name, prediction in predictions.items():
         result, queue = evaluate(test, prediction, cfg)
         results.append({"model": name, **result})
         queues.append(queue.assign(model=name, fold=1))
@@ -70,6 +73,12 @@ def run(config_path: Path, train_path: Path | None, eval_path: Path | None) -> N
     alerts.drop(columns="fold").to_csv(settings.output / "holdout_alerts.csv", index=False)
     sample.to_csv(settings.output / "holdout_sample_alerts.csv", index=False)
 
+    batch_seconds = perf_counter() - started
+    files = save_checks(test.assign(**predictions).reset_index(drop=True), alerts, totals, settings, "holdout")
+    files.update(configuration=config_path, totals=settings.output / "holdout_summary.csv",
+                 sample=settings.output / "holdout_sample_alerts.csv")
+    processing_seconds = perf_counter() - started
+    run_ids = {} if skip_tracking else log_results(settings, totals, files, scope, "holdout")
     early = totals.set_index("model")["actionable_hits_per_100_alerts"]
     summary = {
         "training_through": data.train_end.isoformat(),
@@ -84,7 +93,11 @@ def run(config_path: Path, train_path: Path | None, eval_path: Path | None) -> N
         "morning_lift_vs_history_only": float(early["morning_logistic"] - early["historical_logistic"]),
         "morning_lift_vs_naive_rule": float(early["morning_logistic"] - early["historical_rule"]),
         "practical_gain_per_100_alerts": cfg.practical_gain_per_100_alerts,
-        "local_batch_seconds": round(perf_counter() - started, 2),
+        "local_batch_seconds": round(processing_seconds, 2),
+        "replay_before_diagnostics_seconds": round(batch_seconds, 2),
+        "mlflow_run_ids": run_ids,
+        "train_sha256": data.train_sha256,
+        "data_revision": data.revision,
         "eval_sha256": data.eval_sha256,
     }
     (settings.output / "holdout_run.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
@@ -101,9 +114,10 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path("config.yaml"))
     parser.add_argument("--train", type=Path, help="Path to a downloaded copy of train.parquet")
     parser.add_argument("--eval", type=Path, help="Path to a downloaded copy of eval.parquet")
+    parser.add_argument("--skip-tracking", action="store_true", help="Run without writing to MLflow")
     args = parser.parse_args()
     try:
-        run(args.config, args.train, args.eval)
+        run(args.config, args.train, args.eval, args.skip_tracking)
     except (OSError, ValueError, RuntimeError, duckdb.Error) as exc:
         parser.exit(1, f"Final test: {exc}\n")
 

@@ -18,16 +18,19 @@ QUEUE_KEYS = ["day", "city_id", "store_id"]
 MODELS = ("historical_rule", "historical_logistic", "morning_logistic")
 
 
-def scores(train: pd.DataFrame, validation: pd.DataFrame, cfg: Experiment) -> dict:
+def score_sets(train: pd.DataFrame, frames: list[pd.DataFrame], cfg: Experiment) -> list[dict]:
+    """Fit once, then score each requested set with the same fitted parameters."""
     if train["event"].nunique() != 2:
         raise ValueError("Training for each week needs examples with and without stockouts.")
     prior = train.event.mean()
-    # Use the overall training rate to steady scores for products with little history.
-    history_risk = (
-        (validation.past_28_events + cfg.smoothing_days * prior)
-        / (validation.past_28_eligible_days + cfg.smoothing_days)
-    ).to_numpy()
-    predictions = {MODELS[0]: history_risk}
+    predictions = []
+    for frame in frames:
+        # Give the training average the weight of five days when history is short.
+        history_risk = (
+            (frame.past_28_events + cfg.smoothing_days * prior)
+            / (frame.past_28_eligible_days + cfg.smoothing_days)
+        ).to_numpy()
+        predictions.append({MODELS[0]: history_risk})
     for name, features in ((MODELS[1], HISTORICAL), (MODELS[2], HISTORICAL + MORNING)):
         model = make_pipeline(
             SimpleImputer(strategy="median", add_indicator=True, keep_empty_features=True),
@@ -36,8 +39,13 @@ def scores(train: pd.DataFrame, validation: pd.DataFrame, cfg: Experiment) -> di
         )
         with threadpool_limits(limits=2, user_api="blas"):
             model.fit(train[features], train.event)
-            predictions[name] = model.predict_proba(validation[features])[:, 1]
+            for frame, result in zip(frames, predictions, strict=True):
+                result[name] = model.predict_proba(frame[features])[:, 1]
     return predictions
+
+
+def scores(train: pd.DataFrame, validation: pd.DataFrame, cfg: Experiment) -> dict:
+    return score_sets(train, [validation], cfg)[0]
 
 
 def rank_alerts(frame: pd.DataFrame, score, top_k: int) -> pd.DataFrame:
@@ -72,7 +80,7 @@ def evaluate(validation: pd.DataFrame, predictions, cfg: Experiment) -> tuple[di
     return metrics, alerts
 
 
-def walk_forward(frame: pd.DataFrame, cfg: Experiment) -> tuple[pd.DataFrame, pd.DataFrame]:
+def walk_forward(frame: pd.DataFrame, cfg: Experiment, *, predictions=None) -> tuple[pd.DataFrame, pd.DataFrame]:
     frame = frame.assign(day=pd.to_datetime(frame.day))
     metrics, queues = [], []
     for index, start in enumerate(cfg.fold_starts, 1):
@@ -81,13 +89,22 @@ def walk_forward(frame: pd.DataFrame, cfg: Experiment) -> tuple[pd.DataFrame, pd
         validation = frame[frame.day.ge(pd.Timestamp(start)) & frame.day.lt(pd.Timestamp(end))]
         if validation.day.nunique() != cfg.fold_days:
             raise ValueError(f"Fold {index} requires {cfg.fold_days} consecutive validation days.")
-        for name, prediction in scores(train, validation, cfg).items():
+        tests, fitted = score_sets(train, [validation, train], cfg)
+        if predictions is not None:
+            predictions.append(validation.assign(fold=index, **tests))
+        for name, prediction in tests.items():
             result, queue = evaluate(validation, prediction, cfg)
             metadata = dict(model=name, fold=index, train_through=train.day.max().date().isoformat(),
                             validation_start=start.isoformat(),
                             validation_end=(end - timedelta(days=1)).isoformat(),
                             train_rows=len(train))
-            metrics.append({**metadata, **result})
+            training_alerts = rank_alerts(train[KEYS + ["event", "actionable"]], fitted[name], cfg.top_k)
+            train_rate = 100 * training_alerts.actionable.mean()
+            metrics.append({
+                **metadata, **result, "train_early_per_100": train_rate,
+                "train_precision": training_alerts.event.mean(),
+                "train_minus_validation": train_rate - result["actionable_hits_per_100_alerts"],
+            })
             queues.append(queue.assign(model=name, fold=index))
     return pd.DataFrame(metrics), pd.concat(queues, ignore_index=True)
 

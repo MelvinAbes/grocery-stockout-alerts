@@ -26,4 +26,4 @@ experiment:
   minimum_scope_eligible_per_store_day: 10
   smoothing_days: 5
   practical_gain_per_100_alerts: 2
-  mlflow_experiment: M516 Week 5 Grocery Stockout Alerts
+  mlflow_experiment: M516 Grocery Stockout Alerts

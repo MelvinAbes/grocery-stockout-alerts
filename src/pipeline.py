@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 
 import duckdb
+import pandas as pd
 
+from src.evaluation import save_checks
 from src.features import audit_source, build_features, create_daily, load_training, scope_audit, select_scope
 from src.ingest import fetch_parquet, require_checksum
 from src.models import sample_queue, summarize, walk_forward
@@ -48,7 +50,8 @@ def run(config_path: Path, train_path: Path | None, audit_only: bool, skip_track
             return
         frame = build_features(connection, *scope)
 
-    folds, queues = walk_forward(frame, cfg)
+    predictions = []
+    folds, queues = walk_forward(frame, cfg, predictions=predictions)
     totals = summarize(folds)
     files = {
         "audit": settings.output / "data_audit.json",
@@ -61,10 +64,12 @@ def run(config_path: Path, train_path: Path | None, audit_only: bool, skip_track
     totals.to_csv(files["totals"], index=False)
     sample_queue(queues, cfg.top_k).to_csv(files["queue"], index=False)
     queues.to_csv(settings.output / "validation_alerts.csv", index=False)
+    files.update(save_checks(pd.concat(predictions, ignore_index=True), queues, totals, settings, "validation"))
+    files["configuration"] = config_path
     by_model = totals.set_index("model")
     metric = "actionable_hits_per_100_alerts"
     summary = {
-        "phase": "week5-validation",
+        "phase": "validation",
         "scope": audit["scope"], "scope_rows_after_eligibility": len(frame),
         "held_out_dates": [data.holdout_start.isoformat(), data.holdout_end.isoformat()],
         "holdout_scored": False,
@@ -78,7 +83,7 @@ def run(config_path: Path, train_path: Path | None, audit_only: bool, skip_track
     summary_path = settings.output / "run_summary.json"
     write_json(summary_path, summary)
     if not skip_tracking:
-        summary["mlflow_run_ids"] = log_results(settings, folds, totals, files, scope, digest)
+        summary["mlflow_run_ids"] = log_results(settings, totals, files, scope, "validation", folds)
         write_json(summary_path, summary)
     print(totals.round(4).to_string(index=False))
     print(f"Results saved to {settings.output}")
@@ -96,7 +101,7 @@ def main() -> None:
     try:
         run(args.config, args.train, args.audit_only, args.skip_tracking)
     except (OSError, ValueError, RuntimeError, duckdb.Error) as exc:
-        parser.exit(1, f"Week 5 pipeline: {exc}\n")
+        parser.exit(1, f"Validation: {exc}\n")
 
 
 if __name__ == "__main__":

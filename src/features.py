@@ -70,7 +70,7 @@ def audit_source(connection: duckdb.DuckDBPyConnection) -> dict:
                           "invalid_sales_vectors", "invalid_holiday_flags") if result[name]
     ]
     if invalid:
-        raise ValueError(f"Training data failed these checks: {', '.join(invalid)}. Counts: {result}.")
+        raise ValueError(f"Input data failed these checks: {', '.join(invalid)}. Counts: {result}.")
     result["missing_pairs_by_day"] = (
         result["store_product_pairs"] * result["observed_days"] - result["input_rows"]
     )

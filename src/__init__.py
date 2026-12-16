@@ -1,1 +1,1 @@
-"""Week 5 grocery stockout alert pipeline."""
+"""Rank products for a grocery store's noon shelf checks."""

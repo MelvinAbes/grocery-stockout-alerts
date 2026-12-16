@@ -74,6 +74,18 @@ class GroceryPipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid_stock_vectors"):
             audit_source(self.connection)
 
+    def test_missing_hour_or_column_stops_the_run(self):
+        self.add_row("2024-03-28")
+        self.connection.execute("UPDATE raw SET hours_sale = hours_sale[1:23]")
+        with self.assertRaisesRegex(ValueError, "invalid_sales_vectors"):
+            audit_source(self.connection)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "missing.parquet"
+            self.connection.sql("SELECT * EXCLUDE(hours_sale) FROM raw").write_parquet(str(path))
+            with duckdb.connect() as reader:
+                with self.assertRaisesRegex(ValueError, "Missing columns: hours_sale"):
+                    load_training(reader, path)
+
     def test_labels_respect_noon_cutoff_and_lead(self):
         for pid, hour, excluded in [(10, 12, False), (11, 13, False), (12, 17, False),
                                      (13, 18, False), (14, 13, True)]:
