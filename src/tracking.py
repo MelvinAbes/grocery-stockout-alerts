@@ -1,4 +1,4 @@
-"""Keep a local, queryable MLflow record of the Week 5 model runs."""
+"""Save the model runs and results in local MLflow."""
 
 import json
 from pathlib import Path
@@ -22,7 +22,7 @@ def log_results(settings: Settings, folds, totals, files: dict[str, Path], scope
     try:
         import mlflow
     except ModuleNotFoundError as exc:
-        raise RuntimeError("MLflow is required for tracking. Install requirements.txt.") from exc
+        raise RuntimeError("Install the packages in requirements.txt to log runs in MLflow.") from exc
 
     database = (settings.output / "mlflow.db").resolve()
     mlflow.set_tracking_uri(f"sqlite:///{database.as_posix()}")

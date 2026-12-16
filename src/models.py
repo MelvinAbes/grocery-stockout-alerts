@@ -1,4 +1,4 @@
-"""Time-ordered development experiments and ranked grocery alerts."""
+"""Compare models on later weeks and rank alerts for each store."""
 
 from datetime import timedelta
 
@@ -20,9 +20,9 @@ MODELS = ("historical_rule", "historical_logistic", "morning_logistic")
 
 def scores(train: pd.DataFrame, validation: pd.DataFrame, cfg: Experiment) -> dict:
     if train["event"].nunique() != 2:
-        raise ValueError("Both event classes must be present in training before every fold.")
+        raise ValueError("Training for each week needs examples with and without stockouts.")
     prior = train.event.mean()
-    # The fold's training prevalence supplies a fallback for sparse product history.
+    # Use the overall training rate to steady scores for products with little history.
     history_risk = (
         (validation.past_28_events + cfg.smoothing_days * prior)
         / (validation.past_28_eligible_days + cfg.smoothing_days)

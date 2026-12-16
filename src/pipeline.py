@@ -1,4 +1,4 @@
-"""Fetch, audit and validate the FreshRetailNet grocery stockout pipeline."""
+"""Check the grocery data, compare stockout models and save the alerts."""
 
 import argparse
 from datetime import timedelta
@@ -31,7 +31,7 @@ def run(config_path: Path, train_path: Path | None, audit_only: bool, skip_track
         if (audit["input_rows"], audit["first_day"], audit["last_day"], audit["observed_days"]) != (
             data.train_rows, data.train_start, data.train_end, expected_days,
         ):
-            raise ValueError(f"Training split row count or coverage differs from the pinned release: {audit}.")
+            raise ValueError(f"The training file has unexpected dates or row counts: {audit}.")
         create_daily(connection, cfg)
         scopes = scope_audit(connection, cfg)
         settings.output.mkdir(parents=True, exist_ok=True)
@@ -44,7 +44,7 @@ def run(config_path: Path, train_path: Path | None, audit_only: bool, skip_track
         audit["scope"] = {"city_id": scope[0], "first_category_id": scope[1]}
         write_json(settings.output / "data_audit.json", audit)
         if audit_only:
-            print(f"Audit complete. Selected city {scope[0]}, first-level category {scope[1]}.")
+            print(f"Data checks finished. Using city {scope[0]}, first-level category {scope[1]}.")
             return
         frame = build_features(connection, *scope)
 
@@ -81,15 +81,15 @@ def run(config_path: Path, train_path: Path | None, audit_only: bool, skip_track
         summary["mlflow_run_ids"] = log_results(settings, folds, totals, files, scope, digest)
         write_json(summary_path, summary)
     print(totals.round(4).to_string(index=False))
-    print(f"Outputs: {settings.output}")
+    print(f"Results saved to {settings.output}")
     if skip_tracking:
-        print("MLflow tracking was skipped at the command line.")
+        print("This run skipped MLflow.")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("config.yaml"))
-    parser.add_argument("--train", type=Path, help="Path to the publisher's verified training parquet")
+    parser.add_argument("--train", type=Path, help="Path to a downloaded copy of the training Parquet file")
     parser.add_argument("--audit-only", action="store_true")
     parser.add_argument("--skip-tracking", action="store_true", help="Run without writing to MLflow")
     args = parser.parse_args()

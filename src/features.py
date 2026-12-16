@@ -1,4 +1,4 @@
-"""Build noon features and event labels at store, product and day granularity."""
+"""Build noon inputs and stockout labels for each store, product and day."""
 
 import duckdb
 import pandas as pd
@@ -64,13 +64,13 @@ def audit_source(connection: duckdb.DuckDBPyConnection) -> dict:
         FROM raw
     """)
     names = [column[0] for column in summary.description]
-    result = dict(zip(names, summary.fetchone(), strict=True))
+    result = dict(zip(names, summary.fetchall()[0], strict=True))
     invalid = [
         name for name in ("duplicate_keys", "missing_key_or_category", "invalid_stock_vectors",
                           "invalid_sales_vectors", "invalid_holiday_flags") if result[name]
     ]
     if invalid:
-        raise ValueError(f"Training input failed required schema checks: {result}.")
+        raise ValueError(f"Training data failed these checks: {', '.join(invalid)}. Counts: {result}.")
     result["missing_pairs_by_day"] = (
         result["store_product_pairs"] * result["observed_days"] - result["input_rows"]
     )
@@ -78,7 +78,7 @@ def audit_source(connection: duckdb.DuckDBPyConnection) -> dict:
 
 
 def create_daily(connection: duckdb.DuckDBPyConnection, cfg: Experiment) -> None:
-    # The source uses hour 0 first. DuckDB lists have one-based indices.
+    # Hour 0 is at position 1 in DuckDB's lists.
     cutoff, end = cfg.score_hour, cfg.horizon_end_hour
     first = cfg.operating_start_hour + 1
     connection.execute(f"""
@@ -137,7 +137,7 @@ def select_scope(audit: pd.DataFrame, cfg: Experiment) -> tuple[int, int]:
         & (audit.actionable_events >= cfg.minimum_scope_actionable_events)
     ]
     if suitable.empty:
-        raise ValueError("No city and first-level category meets the configured feasibility thresholds.")
+        raise ValueError("No city and first-level category has enough stores, products and stockouts.")
     first = suitable.iloc[0]
     return int(first.city_id), int(first.first_category_id)
 

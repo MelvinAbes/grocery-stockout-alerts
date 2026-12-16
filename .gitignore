@@ -10,3 +10,5 @@ mlruns/
 mlflow.db
 mlflow.db-*
 .DS_Store
+
+.idea/

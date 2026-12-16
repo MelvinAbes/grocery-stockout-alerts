@@ -58,19 +58,19 @@ def read_settings(path: Path) -> Settings:
     })
     hours = (experiment.operating_start_hour, experiment.score_hour, experiment.horizon_end_hour)
     if not 0 <= hours[0] < hours[1] - 2 < hours[2] - 2 <= 22:
-        raise ValueError("Operating and target hours must allow at least three morning hours.")
+        raise ValueError("Set the hours so the model has at least three morning hours before scoring.")
     if not 1 <= experiment.actionable_lead_hours < hours[2] - hours[1]:
-        raise ValueError("Actionable lead must fit inside the afternoon horizon.")
+        raise ValueError("The minimum warning time must fit within the afternoon window.")
     if experiment.top_k < 1 or experiment.fold_days < 1 or experiment.smoothing_days < 1:
-        raise ValueError("Alert budget, fold length and prior weight must be positive.")
+        raise ValueError("Use a positive alert limit, validation length and historical smoothing weight.")
     starts = experiment.fold_starts
     if not starts or any(b < a + timedelta(days=experiment.fold_days) for a, b in zip(starts, starts[1:])):
-        raise ValueError("Validation folds must be ordered and non-overlapping.")
+        raise ValueError("List validation windows in date order with no overlap.")
     if not dataset.train_start < starts[0] <= starts[-1] <= dataset.train_end:
         raise ValueError("Validation folds must start within the training period.")
     if starts[-1] + timedelta(days=experiment.fold_days - 1) > dataset.train_end:
         raise ValueError("Validation must end within the training period.")
     if not dataset.train_end < dataset.holdout_start <= dataset.holdout_end:
-        raise ValueError("The final holdout must follow all development dates.")
+        raise ValueError("The final test must start after the last training date and have valid dates.")
     return Settings(dataset, experiment, path.parent / content["paths"]["raw"],
                     path.parent / content["paths"]["output"])
