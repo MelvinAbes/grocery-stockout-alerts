@@ -7,6 +7,7 @@ import duckdb
 import numpy as np
 import pandas as pd
 
+from scripts.verify_results import REPORT_TABLES, report_tables
 from src.evaluation import (MODELS, RATE, budget_check, business_case, compare_stores,
                             error_tables, sales_groups, save_checks)
 from src.holdout import validate_period
@@ -79,6 +80,29 @@ class EvaluationTests(unittest.TestCase):
         missing = dict(first_day=start, last_day=end, observed_days=6)
         with self.assertRaisesRegex(ValueError, "expected"):
             validate_period(missing, start, end, "Test file")
+
+
+class ReportVerificationTests(unittest.TestCase):
+    def test_all_report_tables_are_required(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "evidence"
+            with self.assertRaisesRegex(FileNotFoundError, "Missing evidence folder"):
+                report_tables(folder)
+            folder.mkdir()
+            with self.assertRaisesRegex(FileNotFoundError, "holdout_summary.csv"):
+                report_tables(folder)
+
+            for name in REPORT_TABLES:
+                (folder / name).write_text("value\n1\n")
+            self.assertEqual(len(set(report_tables(folder))), 15)
+
+            summary = folder / "holdout_summary.csv"
+            summary.rename(folder / "unrelated.csv")
+            with self.assertRaisesRegex(FileNotFoundError, "holdout_summary.csv"):
+                report_tables(folder)
+            summary.touch()
+            with self.assertRaisesRegex(ValueError, "Empty files.*holdout_summary.csv"):
+                report_tables(folder)
 
 
 if __name__ == "__main__":

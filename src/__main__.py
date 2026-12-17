@@ -1,5 +1,3 @@
-"""Run validation followed by the same final-week replay used in the report."""
-
 from pathlib import Path
 
 from src import holdout, pipeline

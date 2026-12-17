@@ -11,7 +11,7 @@ RATE = "actionable_hits_per_100_alerts"
 
 
 def compare_stores(alerts, seed, draws=2000):
-    """Resample stores in pairs. Each sampled store keeps all its dates and all three lists."""
+    """Keep all dates and all three methods together when resampling a store."""
     keys = ["city_id", "store_id"]
     groups = alerts.groupby(keys + ["model"])
     hits = groups.actionable.sum().unstack()[list(MODELS)]
@@ -34,7 +34,6 @@ def compare_stores(alerts, seed, draws=2000):
 
 
 def sales_groups(frame):
-    """Compare products within each store and day using only completed days."""
     median = frame.groupby(QUEUE_KEYS).past_28_sales.transform("median")
     return np.select([frame.past_28_sales.isna(), frame.past_28_sales.le(median)],
                      ["unknown", "lower"], default="higher")
@@ -83,7 +82,6 @@ def business_case(totals, *, checks=150, margin=6, stores=20, hours=2, hourly_ra
 
 
 def budget_check(data, limits=(3, 5, 7)):
-    """Change only the length of the list, using validation predictions."""
     rows = []
     for model in MODELS:
         for limit in limits:
@@ -100,7 +98,7 @@ def save_checks(frame, alerts, totals, settings, phase):
     output = settings.output
     cfg = settings.experiment
     data, errors = error_tables(frame, alerts)
-    # This file is for evaluation after the afternoon ends. Keep it separate from the staff list.
+    # The noon list must exclude afternoon outcomes.
     with duckdb.connect() as db:
         db.from_df(data).write_parquet(str(output / f"{phase}_predictions.parquet"))
     staff = alerts.loc[alerts.model.eq(MODELS[2]), QUEUE_KEYS + ["rank", "product_id"]]

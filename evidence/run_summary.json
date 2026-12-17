@@ -1,5 +1,5 @@
 {
-  "phase": "week5-validation",
+  "phase": "validation",
   "scope": {
     "city_id": 0,
     "first_category_id": 4
@@ -14,8 +14,8 @@
   "morning_lift_per_100_alerts": 7.525951557093425,
   "practical_gain_per_100_alerts": 2,
   "mlflow_run_ids": {
-    "historical_rule": "52b3a01cf8234db9bce2fbe9a393eb1d",
-    "historical_logistic": "cb3251414d694406973aa8b8274480e6",
-    "morning_logistic": "fb4248f8df514cd68cffb9df25638a40"
+    "historical_rule": "8a72278cee244210a22bb37bd4009204",
+    "historical_logistic": "8ae06482f6e64a1da293cce1ba83ff3f",
+    "morning_logistic": "32260944ae6049aab454f91a11efb66d"
   }
 }

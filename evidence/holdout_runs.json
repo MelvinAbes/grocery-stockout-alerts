@@ -1,0 +1,140 @@
+[
+  {
+    "name": "historical_rule",
+    "run_id": "df1148a930574148be93039213cc283b",
+    "status": "FINISHED",
+    "tags": {
+      "train_sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+      "git_revision": "581789aaf8b2d4e744ec168246b5e29e16fdb9c2",
+      "data_revision": "01a4be637d72261d180f14a96c3c1aec8c0c1e1e",
+      "phase": "holdout",
+      "eval_sha256": "1b118840664280c6b88bffc84c80ee1f54c05d911e354b7599e5da10995e960e"
+    },
+    "parameters": {
+      "model": "historical_rule",
+      "city_id": 0,
+      "first_category_id": 4,
+      "score_hour": 12,
+      "top_k": 5,
+      "seed": 42,
+      "folds": 1
+    },
+    "metrics": {
+      "candidates": 35873.0,
+      "store_days": 2023.0,
+      "alerts": 10114.0,
+      "stockouts": 9801.0,
+      "actionable_stockouts": 7832.0,
+      "hits": 3205.0,
+      "actionable_hits": 2501.0,
+      "precision_at_k": 0.3168874826972513,
+      "recall_at_k": 0.32700744821956945,
+      "actionable_recall_at_k": 0.31933094994892747,
+      "actionable_hits_per_100_alerts": 24.72809966383231,
+      "mean_warning_hours_for_hits": 2.3978159126365055,
+      "average_precision": 0.30292347021461097,
+      "brier_score": 0.20308299178472086
+    },
+    "artifacts": [
+      "config.yaml",
+      "holdout_errors.csv",
+      "holdout_example.csv",
+      "holdout_paired.csv",
+      "holdout_sample_alerts.csv",
+      "holdout_summary.csv",
+      "holdout_value.csv"
+    ]
+  },
+  {
+    "name": "historical_logistic",
+    "run_id": "8ad463e111ce404dace5f6c8d4eef587",
+    "status": "FINISHED",
+    "tags": {
+      "train_sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+      "git_revision": "581789aaf8b2d4e744ec168246b5e29e16fdb9c2",
+      "data_revision": "01a4be637d72261d180f14a96c3c1aec8c0c1e1e",
+      "phase": "holdout",
+      "eval_sha256": "1b118840664280c6b88bffc84c80ee1f54c05d911e354b7599e5da10995e960e"
+    },
+    "parameters": {
+      "model": "historical_logistic",
+      "city_id": 0,
+      "first_category_id": 4,
+      "score_hour": 12,
+      "top_k": 5,
+      "seed": 42,
+      "folds": 1
+    },
+    "metrics": {
+      "candidates": 35873.0,
+      "store_days": 2023.0,
+      "alerts": 10114.0,
+      "stockouts": 9801.0,
+      "actionable_stockouts": 7832.0,
+      "hits": 3357.0,
+      "actionable_hits": 2519.0,
+      "precision_at_k": 0.33191615582361084,
+      "recall_at_k": 0.34251606978879706,
+      "actionable_recall_at_k": 0.32162921348314605,
+      "actionable_hits_per_100_alerts": 24.906070792960254,
+      "mean_warning_hours_for_hits": 2.262138814417635,
+      "average_precision": 0.33484519037744015,
+      "brier_score": 0.19829530316311877
+    },
+    "artifacts": [
+      "config.yaml",
+      "holdout_errors.csv",
+      "holdout_example.csv",
+      "holdout_paired.csv",
+      "holdout_sample_alerts.csv",
+      "holdout_summary.csv",
+      "holdout_value.csv"
+    ]
+  },
+  {
+    "name": "morning_logistic",
+    "run_id": "301eb326b00242d0bb078452987f2263",
+    "status": "FINISHED",
+    "tags": {
+      "train_sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+      "git_revision": "581789aaf8b2d4e744ec168246b5e29e16fdb9c2",
+      "data_revision": "01a4be637d72261d180f14a96c3c1aec8c0c1e1e",
+      "phase": "holdout",
+      "eval_sha256": "1b118840664280c6b88bffc84c80ee1f54c05d911e354b7599e5da10995e960e"
+    },
+    "parameters": {
+      "model": "morning_logistic",
+      "city_id": 0,
+      "first_category_id": 4,
+      "score_hour": 12,
+      "top_k": 5,
+      "seed": 42,
+      "folds": 1
+    },
+    "metrics": {
+      "candidates": 35873.0,
+      "store_days": 2023.0,
+      "alerts": 10114.0,
+      "stockouts": 9801.0,
+      "actionable_stockouts": 7832.0,
+      "hits": 4289.0,
+      "actionable_hits": 3197.0,
+      "precision_at_k": 0.4240656515720783,
+      "recall_at_k": 0.437608407305377,
+      "actionable_recall_at_k": 0.408197139938713,
+      "actionable_hits_per_100_alerts": 31.609649990112715,
+      "mean_warning_hours_for_hits": 2.2492422476101654,
+      "average_precision": 0.44472152472595916,
+      "brier_score": 0.18129835084655357
+    },
+    "artifacts": [
+      "config.yaml",
+      "holdout_errors.csv",
+      "holdout_example.csv",
+      "holdout_paired.csv",
+      "holdout_sample_alerts.csv",
+      "holdout_summary.csv",
+      "holdout_value.csv"
+    ]
+  }
+]

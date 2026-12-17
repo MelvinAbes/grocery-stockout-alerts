@@ -1,5 +1,3 @@
-"""Compare models on later weeks and rank alerts for each store."""
-
 from datetime import timedelta
 
 import numpy as np
@@ -25,7 +23,7 @@ def score_sets(train: pd.DataFrame, frames: list[pd.DataFrame], cfg: Experiment)
     prior = train.event.mean()
     predictions = []
     for frame in frames:
-        # Give the training average the weight of five days when history is short.
+        # With little stock history, pull the rate towards the training average.
         history_risk = (
             (frame.past_28_events + cfg.smoothing_days * prior)
             / (frame.past_28_eligible_days + cfg.smoothing_days)
