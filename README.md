@@ -8,6 +8,8 @@ These are predictions for past dates. The records show when products ran out. Th
 
 View the [project on GitHub](https://github.com/MelvinAbes/grocery-stockout-alerts).
 
+[Watch the video demonstration](https://youtu.be/xCJUV7Pr1uI).
+
 [Five products for one store](evidence/noon_list.csv) / [What happened later](evidence/holdout_example.csv) / [Results and costs](evidence/results.md)
 
 ![Early warnings per 100 checks in the final week](docs/final-comparison.png)
